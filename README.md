@@ -8,7 +8,7 @@ A ideia surgiu a partir da experiência com uma lanchonete familiar, na qual os 
 
 Diante disso, o projeto busca substituir os processos manuais por um sistema digital, proporcionando maior organização, agilidade e controle sobre as operações do estabelecimento.
 
-O sistema contará com gerenciamento de pedidos, mesas, cardápio, funcionários, estoque, despesas e faturamento, além de um dashboard para acompanhamento dos indicadores do estabelecimento.
+O sistema contará com gerenciamento de pedidos, comandas, mesas, cardápio, funcionários, estoque, despesas e faturamento, além de um dashboard para acompanhamento dos indicadores do estabelecimento.
 
 ### Objetivos principais
 
@@ -75,7 +75,7 @@ A organização deverá priorizar a simplicidade, evitando abstrações que não
 
 # 4. Módulos e responsabilidades
 
-## 4.1. Módulo de autenticação e usuários (Auth)
+## 4.1. Autenticação e usuários (Auth)
 
 Responsável pelo cadastro, autenticação e gerenciamento das contas de acesso ao sistema.
 
@@ -84,7 +84,7 @@ Responsável pelo cadastro, autenticação e gerenciamento das contas de acesso 
 - Login e logout.
 - Geração e validação de tokens JWT.
 - Criptografia e verificação de senhas.
-- Recuperação de senha (implementação futura).
+- Recuperação de senha (futura).
 - Controle de acesso às funcionalidades.
 
 ### Entidades
@@ -99,29 +99,24 @@ Responsável pelo cadastro, autenticação e gerenciamento das contas de acesso 
 - date_created: DateTime
 
 ### Tipos de usuários
-
-- ADMIN: administrador responsável pelo estabelecimento.
+- ADMIN: administrador do estabelecimento.
 - ATTENDANT: atendente responsável pelo gerenciamento principal.
 - WAITER: garçom responsável pelo registro de pedidos e gerenciamento das mesas.
 
-O administrador poderá gerenciar as permissões e os funcionários cadastrados.
-
 ---
 
-## 4.2. Módulo de gerenciamento de integrantes (Staff)
+## 4.2. Gerenciamento de integrantes (Staff)
 
 Responsável pelo gerenciamento dos trabalhadores da lanchonete.
 
-Esse módulo permitirá que o administrador cadastre os integrantes da equipe e determine quais funcionalidades cada trabalhador poderá acessar.
-
 ### Funcionalidades
 - Cadastrar funcionários.
-- Atualizar informações dos funcionários.
+- Atualizar informações.
 - Ativar e desativar funcionários.
 - Associar funcionários a contas de usuário.
 - Definir cargos e permissões.
 - Consultar funcionários cadastrados.
-- Visualizar histórico de atividades dos funcionários.
+- Visualizar histórico de atividades.
 
 ### Entidades
 
@@ -135,21 +130,17 @@ Esse módulo permitirá que o administrador cadastre os integrantes da equipe e 
 
 O funcionário estará associado a um usuário do módulo Auth.
 
-A separação permite manter os dados de autenticação independentes das informações profissionais.
-
 ---
 
-## 4.3. Módulo de categorias e cardápio (Menu)
+## 4.3. Categorias e cardápio (Menu)
 
 Responsável pelo gerenciamento dos produtos comercializados pela lanchonete.
 
-Esse será um dos módulos centrais do sistema, pois os produtos cadastrados serão utilizados na criação dos pedidos e no controle do estoque.
-
 ### Funcionalidades
-- Cadastrar categorias de produtos.
+- Cadastrar categorias.
 - Atualizar categorias.
 - Cadastrar comidas e bebidas.
-- Atualizar informações dos produtos.
+- Atualizar produtos.
 - Definir preços de venda.
 - Definir disponibilidade.
 - Ativar e desativar produtos.
@@ -201,19 +192,19 @@ Os combos permitirão agrupar diferentes produtos em uma única oferta, com um p
 
 ---
 
-## 4.4. Módulo de gerenciamento de mesas (Tables)
+## 4.4. Gerenciamento de mesas (Tables)
 
-Responsável pelo controle das mesas e sua ocupação dentro da lanchonete.
+Responsável pelo controle das mesas físicas da lanchonete.
 
 ### Funcionalidades
 - Cadastrar mesas.
-- Atualizar informações das mesas.
+- Atualizar informações.
 - Ativar e desativar mesas.
 - Consultar mesas disponíveis.
 - Consultar mesas ocupadas.
-- Associar comandas às mesas.
-- Visualizar pedidos de cada mesa.
-- Encerrar a utilização de uma mesa após o fechamento da conta.
+- Consultar mesas reservadas.
+- Visualizar a comanda associada a cada mesa.
+- Consultar pedidos de cada mesa.
 
 ### Entidades
 
@@ -231,45 +222,75 @@ Responsável pelo controle das mesas e sua ocupação dentro da lanchonete.
 - RESERVED: reservada.
 - DISABLED: desativada.
 
-Cada mesa poderá possuir uma comanda aberta, permitindo que vários pedidos sejam adicionados durante o atendimento.
+### Observação
 
-O sistema deverá impedir que uma mesa seja liberada enquanto sua conta não tiver sido devidamente encerrada.
+A entidade Table representa exclusivamente a mesa física.
+
+O gerenciamento das comandas será realizado pelo módulo Orders, por meio da entidade Tab.
+
+Uma mesa poderá possuir várias comandas ao longo do tempo, mas somente uma comanda aberta por vez.
 
 ---
 
-## 4.5. Módulo de pedidos e comandas (Orders)
+## 4.5. Pedidos e comandas (Orders)
 
-Responsável pelo registro, gerenciamento e acompanhamento dos pedidos realizados pelos clientes.
+Responsável pelo gerenciamento dos atendimentos, comandas e pedidos realizados pelos clientes.
 
-Esse será o principal módulo utilizado pelos garçons.
+Este será um dos principais módulos do sistema, pois centralizará as solicitações feitas pelos garçons e permitirá acompanhar o andamento da preparação.
+
+### Diferença entre comanda e pedido
+
+**Comanda (Tab):** representa o atendimento e a conta aberta de uma mesa.
+
+**Pedido (Order):** representa uma solicitação específica de produtos realizada pelo cliente durante aquele atendimento.
+
+Uma comanda poderá possuir vários pedidos, permitindo que o cliente solicite novos produtos sem precisar abrir outra comanda.
 
 ### Funcionalidades
-- Criar uma comanda.
-- Associar uma comanda a uma mesa.
-- Registrar pedidos.
+- Abrir comandas.
+- Associar comandas às mesas.
+- Consultar comandas abertas.
+- Registrar novos pedidos.
 - Adicionar produtos e combos.
 - Atualizar quantidades.
-- Remover itens antes de serem preparados.
-- Adicionar observações aos pedidos.
+- Adicionar observações.
 - Consultar pedidos por mesa.
 - Consultar pedidos por status.
-- Acompanhar o andamento dos pedidos.
+- Atualizar andamento dos pedidos.
 - Consultar histórico de comandas.
 - Encerrar comandas após o pagamento.
 
 ### Entidades
 
-**Order**
+**Tab (Comanda)**
+
+Representa a conta aberta de um atendimento.
+
 - id: UUID
-- table_id: UUID
+- table_id: UUID (nullable)
+- opened_by: UUID
+- status: TabStatus
+- opened_at: DateTime
+- closed_at: DateTime (nullable)
+
+O campo table_id poderá ser nulo para permitir comandas de pedidos para viagem ou retirada no balcão.
+
+**Order (Pedido)**
+
+Representa uma solicitação de produtos feita pelo cliente.
+
+- id: UUID
+- tab_id: UUID
 - waiter_id: UUID
 - status: OrderStatus
-- total_value: Decimal
 - observation: Text
 - date_created: DateTime
 - date_updated: DateTime
 
-**OrderItem**
+**OrderItem (Item do pedido)**
+
+Representa cada produto ou combo solicitado.
+
 - id: UUID
 - order_id: UUID
 - product_id: UUID (nullable)
@@ -279,6 +300,8 @@ Esse será o principal módulo utilizado pelos garçons.
 - subtotal: Decimal
 - observation: Text
 
+Cada OrderItem deverá referenciar exatamente um produto ou um combo, nunca os dois simultaneamente.
+
 ### Status dos pedidos
 
 - PENDING: aguardando preparação.
@@ -287,53 +310,52 @@ Esse será o principal módulo utilizado pelos garçons.
 - DELIVERED: entregue ao cliente.
 - CANCELED: cancelado.
 
-### Fluxo de funcionamento
+### Status das comandas
 
-1. O garçom seleciona uma mesa.
-2. O sistema cria ou recupera a comanda aberta daquela mesa.
-3. O garçom adiciona os produtos e suas respectivas quantidades.
-4. O pedido é enviado para o sistema.
-5. O atendente visualiza o novo pedido.
-6. O pedido passa para preparação.
-7. Após ficar pronto, seu status é atualizado para READY.
-8. O garçom identifica que o pedido está pronto e realiza a entrega.
-9. O pedido passa para DELIVERED.
+- OPEN: comanda aberta.
+- CLOSED: comanda encerrada.
+- CANCELED: comanda cancelada.
 
-**Importante:** os preços dos produtos deverão ser registrados também nos itens do pedido. Dessa forma, alterações futuras no cardápio não modificarão o histórico de vendas anteriores.
+### Regras de negócio
+
+- Uma comanda poderá possuir vários pedidos.
+- Um pedido deverá possuir pelo menos um item.
+- Uma comanda encerrada não poderá receber novos pedidos.
+- O garçom responsável deverá ser identificado.
+- Os preços deverão ser preservados no momento da venda.
+- Pedidos cancelados deverão possuir registro de auditoria.
+- O fechamento da comanda será realizado somente pelo módulo de pagamentos.
 
 ---
 
-## 4.6. Módulo de pagamentos e fechamento de contas (Payments)
+## 4.6. Pagamentos e fechamento de contas (Payments)
 
 Responsável pelo registro dos pagamentos e pelo encerramento financeiro das comandas.
 
-Esse módulo permitirá acompanhar quanto cada mesa consumiu e quanto efetivamente foi recebido pela lanchonete.
-
 ### Funcionalidades
-- Consultar o valor total da comanda.
+- Consultar valor total da comanda.
 - Registrar pagamentos.
 - Definir métodos de pagamento.
-- Permitir pagamento em dinheiro, PIX, cartão de crédito e débito.
+- Permitir pagamentos parciais.
 - Permitir pagamentos divididos.
 - Aplicar descontos autorizados.
-- Calcular o valor final.
-- Encerrar a comanda.
-- Liberar a mesa após o fechamento.
+- Calcular valor final.
+- Encerrar comandas.
 - Consultar histórico de pagamentos.
 
 ### Entidades
 
 **Payment**
 - id: UUID
-- order_id: UUID
+- tab_id: UUID
 - amount: Decimal
 - payment_method: PaymentMethod
 - status: PaymentStatus
 - date_created: DateTime
 
-**OrderClosure**
+**TabClosure**
 - id: UUID
-- order_id: UUID
+- tab_id: UUID
 - total_value: Decimal
 - discount: Decimal
 - final_value: Decimal
@@ -344,28 +366,26 @@ Esse módulo permitirá acompanhar quanto cada mesa consumiu e quanto efetivamen
 
 - Uma comanda poderá possuir vários pagamentos.
 - O sistema deverá permitir pagamentos parciais.
-- O fechamento deverá ocorrer somente quando o valor devido estiver quitado, salvo regras específicas autorizadas pelo administrador.
+- A comanda somente poderá ser encerrada quando estiver quitada, salvo regras específicas autorizadas.
 - O valor efetivamente recebido deverá ser utilizado nos relatórios financeiros.
-- Uma comanda encerrada não poderá receber novos itens.
+- Uma comanda encerrada não poderá receber novos pedidos.
 
 ---
 
-## 4.7. Módulo de estoque (Inventory)
+## 4.7. Estoque (Inventory)
 
 Responsável pelo controle das quantidades disponíveis de produtos e ingredientes utilizados pela lanchonete.
 
-Esse módulo será importante para evitar a venda de produtos indisponíveis e facilitar o acompanhamento das compras e do consumo de materiais.
-
 ### Funcionalidades
 - Cadastrar ingredientes e insumos.
-- Atualizar informações dos ingredientes.
-- Registrar entradas de estoque.
-- Registrar saídas de estoque.
+- Atualizar informações.
+- Registrar entradas.
+- Registrar saídas.
 - Controlar quantidades disponíveis.
 - Definir estoque mínimo.
-- Identificar produtos com estoque baixo.
+- Identificar estoque baixo.
 - Consultar histórico de movimentações.
-- Associar ingredientes aos produtos comercializados.
+- Associar ingredientes aos produtos.
 
 ### Entidades
 
@@ -393,42 +413,26 @@ Esse módulo será importante para evitar a venda de produtos indisponíveis e f
 - date_created: DateTime
 
 ### Tipos de movimentação
-
-- ENTRY: entrada de estoque.
-- EXIT: saída de estoque.
-- ADJUSTMENT: ajuste de estoque.
+- ENTRY: entrada.
+- EXIT: saída.
+- ADJUSTMENT: ajuste.
 
 ### Regras de negócio
 
-Quando um pedido for confirmado para preparação, o sistema poderá realizar a baixa automática dos ingredientes correspondentes.
+A baixa de estoque poderá acontecer automaticamente quando o pedido for confirmado para preparação.
 
-Exemplo:
-
-Um hambúrguer utiliza:
-- 1 pão.
-- 1 carne.
-- 1 fatia de queijo.
-
-Ao registrar a venda de duas unidades, o sistema deverá descontar os respectivos ingredientes do estoque.
-
-A baixa deverá ocorrer uma única vez por item, evitando duplicidade quando o status do pedido for atualizado.
-
-A composição dos produtos deverá ser configurável, pois nem todos os itens comercializados precisam controlar ingredientes individualmente.
+A operação deverá ser realizada uma única vez por item, evitando duplicidade na atualização dos status.
 
 ---
 
-## 4.8. Módulo de despesas e custos (Expenses)
+## 4.8. Despesas e custos (Expenses)
 
 Responsável pelo registro e gerenciamento das despesas da lanchonete.
-
-Permitirá acompanhar os gastos do estabelecimento e comparar as despesas com as receitas obtidas.
 
 ### Funcionalidades
 - Registrar despesas.
 - Atualizar despesas.
-- Excluir ou cancelar registros conforme permissões.
 - Categorizar despesas.
-- Definir valores e datas.
 - Consultar despesas por período.
 - Consultar despesas por categoria.
 - Visualizar histórico financeiro.
@@ -452,9 +456,8 @@ Permitirá acompanhar os gastos do estabelecimento e comparar as despesas com as
 - date_created: DateTime
 
 ### Exemplos de despesas
-
 - Compra de ingredientes.
-- Pagamento de fornecedores.
+- Fornecedores.
 - Energia elétrica.
 - Água.
 - Internet.
@@ -462,15 +465,11 @@ Permitirá acompanhar os gastos do estabelecimento e comparar as despesas com as
 - Manutenção.
 - Outros gastos operacionais.
 
-O sistema deverá permitir identificar quanto foi gasto diariamente, semanalmente e mensalmente.
-
 ---
 
-## 4.9. Módulo financeiro e faturamento (Finance)
+## 4.9. Financeiro e faturamento (Finance)
 
-Responsável pela consolidação das informações financeiras do estabelecimento.
-
-Esse módulo utilizará informações provenientes dos pedidos, pagamentos e despesas para calcular os indicadores financeiros.
+Responsável pela consolidação das informações financeiras.
 
 ### Funcionalidades
 - Consultar faturamento diário.
@@ -481,12 +480,11 @@ Esse módulo utilizará informações provenientes dos pedidos, pagamentos e des
 - Consultar quantidade de vendas.
 - Identificar métodos de pagamento mais utilizados.
 - Consultar produtos mais vendidos.
-- Comparar resultados entre períodos.
-- Gerar relatórios financeiros.
+- Comparar períodos.
 
 ### Indicadores principais
 
-**Receita bruta:** soma dos valores das vendas realizadas no período, antes dos descontos.
+**Receita bruta:** soma dos valores das vendas realizadas antes dos descontos.
 
 **Descontos:** total concedido nas vendas.
 
@@ -496,39 +494,27 @@ Esse módulo utilizará informações provenientes dos pedidos, pagamentos e des
 
 **Resultado operacional simplificado:** receita líquida menos despesas registradas.
 
-**Ticket médio:** valor médio das vendas realizadas.
+**Ticket médio:** receita de vendas dividida pela quantidade de vendas.
 
-Fórmula:
-
-Ticket médio = Receita de vendas / Quantidade de vendas.
-
-### Observação importante
-
-Faturamento e lucro não são a mesma coisa. O sistema deverá apresentar os valores separadamente e evitar classificar o resultado simplificado como lucro líquido contábil.
-
-As informações financeiras deverão ser calculadas a partir dos registros reais, sem armazenar totais redundantes que possam ficar inconsistentes.
+Os indicadores financeiros serão calculados utilizando os registros de pagamentos, fechamentos e despesas, evitando armazenar informações redundantes.
 
 ---
 
-## 4.10. Módulo de dashboard e relatórios (Dashboard)
+## 4.10. Dashboard e relatórios (Dashboard)
 
-Responsável por apresentar uma visão geral da situação operacional e financeira da lanchonete.
-
-Será a principal tela de acompanhamento do atendente e do administrador.
+Responsável por apresentar uma visão geral da situação operacional e financeira.
 
 ### Indicadores financeiros
-
-- Faturamento do dia.
-- Faturamento do mês.
+- Faturamento diário.
+- Faturamento mensal.
 - Total de despesas.
 - Resultado operacional simplificado.
 - Ticket médio.
-- Comparativo com o período anterior.
+- Comparativo com períodos anteriores.
 - Métodos de pagamento mais utilizados.
 
 ### Indicadores operacionais
-
-- Quantidade de pedidos realizados.
+- Quantidade de pedidos.
 - Pedidos pendentes.
 - Pedidos em preparação.
 - Pedidos prontos.
@@ -540,22 +526,17 @@ Será a principal tela de acompanhamento do atendente e do administrador.
 
 ### Visualização dos pedidos
 
-Abaixo dos indicadores, o dashboard apresentará uma listagem dos pedidos em andamento.
-
 Cada pedido poderá apresentar:
-
+- Número do pedido.
 - Número da comanda.
 - Número da mesa.
-- Nome do garçom responsável.
+- Garçom responsável.
 - Horário do pedido.
 - Itens solicitados.
 - Status atual.
-- Tempo decorrido desde o registro.
+- Tempo decorrido.
 
 ### Relatórios
-
-O sistema também permitirá consultar relatórios por período:
-
 - Relatório diário.
 - Relatório semanal.
 - Relatório mensal.
@@ -566,19 +547,17 @@ O sistema também permitirá consultar relatórios por período:
 
 ---
 
-## 4.11. Módulo de histórico e auditoria (Audit)
+## 4.11. Histórico e auditoria (Audit)
 
 Responsável por registrar operações importantes realizadas pelos funcionários.
 
-Esse módulo ajudará a identificar alterações e acompanhar a utilização do sistema.
-
 ### Funcionalidades
-- Registrar cancelamentos de pedidos.
-- Registrar alterações importantes nas comandas.
+- Registrar cancelamentos.
+- Registrar alterações nas comandas.
 - Registrar descontos concedidos.
 - Registrar movimentações de estoque.
 - Registrar alterações financeiras.
-- Identificar o funcionário responsável pela operação.
+- Identificar o responsável pelas operações.
 - Consultar histórico por usuário e período.
 
 ### Entidade
@@ -594,68 +573,164 @@ Esse módulo ajudará a identificar alterações e acompanhar a utilização do 
 
 ---
 
-# 5. Fluxo geral do sistema
+# 5. Relacionamentos entre as entidades
 
-## Fluxo de atendimento
+Esta seção apresenta como os módulos se relacionam dentro do banco de dados.
+
+## 5.1. Diagrama geral do banco de dados
+
+```mermaid
+erDiagram
+    USER ||--o| STAFF : possui
+    USER ||--o{ TAB : abre
+    USER ||--o{ AUDIT_LOG : realiza
+
+    STAFF ||--o{ ORDER : registra
+    STAFF ||--o{ EXPENSE : registra
+
+    CATEGORY ||--o{ PRODUCT : possui
+
+    COMBO ||--|{ COMBO_ITEM : possui
+    PRODUCT ||--o{ COMBO_ITEM : compoe
+
+    TABLE ||--o{ TAB : recebe
+
+    TAB ||--o{ ORDER : contem
+    ORDER ||--|{ ORDER_ITEM : possui
+
+    PRODUCT ||--o{ ORDER_ITEM : solicitado
+    COMBO ||--o{ ORDER_ITEM : solicitado
+
+    TAB ||--o{ PAYMENT : recebe
+    TAB ||--o| TAB_CLOSURE : possui
+
+    INGREDIENT ||--o{ PRODUCT_INGREDIENT : utilizado
+    PRODUCT ||--o{ PRODUCT_INGREDIENT : utiliza
+
+    INGREDIENT ||--o{ STOCK_MOVEMENT : movimenta
+
+    EXPENSE_CATEGORY ||--o{ EXPENSE : categoriza
+```
+
+## 5.2. Relacionamento do módulo Menu
+
+```mermaid
+erDiagram
+    CATEGORY ||--o{ PRODUCT : possui
+
+    COMBO ||--|{ COMBO_ITEM : possui
+    PRODUCT ||--o{ COMBO_ITEM : compoe
+```
+
+**Explicação:**
+
+- Uma categoria pode possuir vários produtos.
+- Um combo possui um ou mais itens.
+- Um produto pode participar de vários combos.
+- ComboItem representa a associação entre combos e produtos.
+
+## 5.3. Relacionamento entre Tables e Orders
+
+```mermaid
+erDiagram
+    TABLE ||--o{ TAB : recebe
+    USER ||--o{ TAB : abre
+
+    TAB ||--o{ ORDER : contem
+    STAFF ||--o{ ORDER : registra
+
+    ORDER ||--|{ ORDER_ITEM : possui
+
+    PRODUCT ||--o{ ORDER_ITEM : solicitado
+    COMBO ||--o{ ORDER_ITEM : solicitado
+```
+
+**Explicação:**
+
+- Uma mesa pode possuir várias comandas ao longo do tempo.
+- Uma comanda pertence a uma mesa, exceto quando for uma comanda para viagem.
+- Uma comanda pode possuir vários pedidos.
+- Um pedido pode possuir vários itens.
+- Cada item referencia um produto ou combo.
+- Um funcionário pode registrar vários pedidos.
+
+## 5.4. Relacionamento do módulo Inventory
+
+```mermaid
+erDiagram
+    PRODUCT ||--o{ PRODUCT_INGREDIENT : utiliza
+    INGREDIENT ||--o{ PRODUCT_INGREDIENT : compoe
+
+    INGREDIENT ||--o{ STOCK_MOVEMENT : possui
+```
+
+**Explicação:**
+
+- Um produto pode utilizar vários ingredientes.
+- Um ingrediente pode fazer parte de vários produtos.
+- ProductIngredient define a quantidade necessária de cada ingrediente.
+- StockMovement registra todas as movimentações do estoque.
+
+## 5.5. Relacionamento financeiro
+
+```mermaid
+erDiagram
+    TAB ||--o{ PAYMENT : recebe
+    TAB ||--o| TAB_CLOSURE : encerra
+
+    EXPENSE_CATEGORY ||--o{ EXPENSE : categoriza
+    USER ||--o{ EXPENSE : registra
+```
+
+**Explicação:**
+
+- Uma comanda pode receber vários pagamentos.
+- Uma comanda possui no máximo um registro de fechamento.
+- Uma categoria pode possuir várias despesas.
+- Um usuário pode registrar várias despesas.
+
+O módulo Finance utiliza esses registros para gerar os indicadores financeiros.
+
+---
+
+# 6. Fluxos principais do sistema
+
+## 6.1. Fluxo de atendimento
 
 1. O garçom realiza login.
 2. Consulta as mesas disponíveis.
 3. Seleciona uma mesa.
-4. Abre uma comanda.
-5. Seleciona os produtos no cardápio.
-6. Define as quantidades e observações.
-7. Confirma o pedido.
-8. O pedido fica disponível para o atendente.
+4. O sistema cria uma comanda (Tab).
+5. O garçom consulta o cardápio.
+6. Seleciona os produtos.
+7. Adiciona os itens ao pedido.
+8. Confirma o pedido (Order).
+9. O pedido fica disponível para preparação.
 
-## Fluxo de preparação
+## 6.2. Fluxo de preparação
 
 1. O atendente visualiza os pedidos pendentes.
-2. Seleciona um pedido para preparação.
-3. O sistema atualiza o status para PREPARING.
-4. Após a preparação, o atendente atualiza para READY.
-5. O garçom visualiza que o pedido está pronto.
-6. Realiza a entrega e atualiza para DELIVERED.
+2. Seleciona um pedido.
+3. Atualiza o status para PREPARING.
+4. Após a preparação, atualiza para READY.
+5. O garçom identifica que o pedido está pronto.
+6. Realiza a entrega.
+7. Atualiza para DELIVERED.
 
-## Fluxo de fechamento
+## 6.3. Fluxo de fechamento
 
 1. O cliente solicita o fechamento da conta.
 2. O atendente consulta a comanda.
 3. O sistema calcula o valor total.
 4. O atendente registra o pagamento.
-5. O sistema confirma a quitação.
+5. O sistema verifica se o valor foi quitado.
 6. A comanda é encerrada.
-7. A mesa retorna ao status AVAILABLE.
-8. As informações financeiras ficam disponíveis para o dashboard.
-
----
-
-# 6. Relacionamento entre as entidades
-
-Principais relacionamentos do banco de dados:
-
-- User possui um Staff.
-- Staff pode registrar vários pedidos como garçom.
-- Category possui vários Products.
-- Combo possui vários ComboItems.
-- Product pode estar presente em vários ComboItems.
-- Table pode possuir várias comandas ao longo do tempo.
-- Order pertence a uma Table.
-- Order pertence a um Waiter (Staff).
-- Order possui vários OrderItems.
-- OrderItem referencia um Product ou Combo.
-- Order possui vários Payments.
-- Order possui um fechamento financeiro.
-- Product possui vários ProductIngredients.
-- Ingredient possui várias movimentações de estoque.
-- ProductIngredient relaciona Product e Ingredient.
-- Expense pertence a uma ExpenseCategory.
-- AuditLog pertence a um User.
+7. A mesa retorna para AVAILABLE.
+8. As informações ficam disponíveis para os relatórios financeiros.
 
 ---
 
 # 7. Organização de pastas do backend
-
-Sugestão de estrutura inicial:
 
 ```text
 backend/
@@ -666,18 +741,7 @@ backend/
 │   └── api.py
 │
 ├── modules/
-│   │
 │   ├── auth/
-│   │   ├── entities/
-│   │   ├── schemas/
-│   │   ├── dtos/
-│   │   ├── repositories/
-│   │   ├── infrastructure/
-│   │   ├── use_cases/
-│   │   ├── dependencies/
-│   │   ├── routes/
-│   │   └── models.py
-│   │
 │   ├── staff/
 │   ├── menu/
 │   ├── tables/
@@ -699,15 +763,27 @@ backend/
 └── requirements.txt
 ```
 
-Cada módulo deverá possuir sua própria estrutura interna conforme sua complexidade.
+Cada módulo poderá possuir:
 
-Módulos mais simples não precisam necessariamente implementar todas as camadas.
+```text
+module/
+│
+├── entities/
+├── schemas/
+├── dtos/
+├── repositories/
+├── infrastructure/
+├── use_cases/
+├── dependencies/
+├── routes/
+└── models.py
+```
+
+A estrutura interna poderá ser simplificada quando o módulo não necessitar de todas essas camadas.
 
 ---
 
 # 8. Organização dos endpoints da API
-
-Os endpoints serão organizados por módulos e responsabilidades.
 
 | Método | Endpoint | Responsabilidade |
 |---|---|---|
@@ -725,12 +801,15 @@ Os endpoints serão organizados por módulos e responsabilidades.
 | POST | /combos/ | Cadastrar combo |
 | GET | /tables/ | Listar mesas |
 | POST | /tables/ | Cadastrar mesa |
+| GET | /tabs/ | Listar comandas |
+| POST | /tabs/ | Abrir comanda |
+| GET | /tabs/{id} | Consultar comanda |
+| POST | /tabs/{id}/orders | Registrar pedido na comanda |
 | GET | /orders/ | Listar pedidos |
-| POST | /orders/ | Criar pedido |
 | GET | /orders/{id} | Consultar pedido |
 | PATCH | /orders/{id}/status | Atualizar status |
 | POST | /payments/ | Registrar pagamento |
-| POST | /orders/{id}/close | Encerrar comanda |
+| POST | /tabs/{id}/close | Encerrar comanda |
 | GET | /inventory/ | Consultar estoque |
 | POST | /inventory/movements | Registrar movimentação |
 | GET | /expenses/ | Listar despesas |
@@ -740,103 +819,93 @@ Os endpoints serão organizados por módulos e responsabilidades.
 | GET | /dashboard/orders | Pedidos em andamento |
 | GET | /audit/ | Consultar histórico |
 
-Os endpoints são uma proposta inicial e poderão ser ajustados durante a implementação dos casos de uso.
-
 ---
 
 # 9. Regras de negócio importantes
 
-Para manter a integridade das informações, algumas regras deverão ser respeitadas:
-
 1. Somente usuários autorizados poderão acessar funcionalidades administrativas.
 2. Garçons poderão registrar pedidos, mas não terão acesso ao gerenciamento financeiro.
-3. Um pedido deverá possuir pelo menos um item.
-4. Uma comanda encerrada não poderá receber novos itens.
+3. Uma comanda poderá possuir vários pedidos.
+4. Um pedido deverá possuir pelo menos um item.
 5. Uma mesa não poderá possuir mais de uma comanda aberta simultaneamente.
-6. O valor dos produtos deverá ser preservado no momento da venda.
-7. O pagamento deverá estar associado a uma comanda.
-8. A mesa somente poderá ser liberada após o fechamento da conta.
-9. Cancelamentos deverão ser registrados no histórico.
-10. A baixa de estoque não poderá ocorrer duplicadamente.
-11. Descontos deverão respeitar as permissões dos usuários.
-12. Operações financeiras e de estoque deverão utilizar transações no banco de dados quando necessário.
+6. Uma comanda encerrada não poderá receber novos pedidos.
+7. Os preços dos produtos deverão ser preservados no momento da venda.
+8. O pagamento deverá estar associado a uma comanda.
+9. A mesa somente poderá ser liberada após o fechamento da conta.
+10. Cancelamentos deverão ser registrados no histórico.
+11. A baixa de estoque não poderá ocorrer duplicadamente.
+12. Descontos deverão respeitar as permissões dos usuários.
+13. Operações financeiras e de estoque deverão utilizar transações no banco de dados quando necessário.
 
 ---
 
 # 10. Ordem de desenvolvimento (Backend First)
 
-O desenvolvimento será realizado por etapas, priorizando inicialmente a construção do backend e suas regras de negócio.
-
 ## Fase 1 — Estrutura e autenticação
-
-- [ ] Configurar projeto Django.
+- [ ] Configurar Django.
 - [ ] Configurar Django Ninja.
-- [ ] Configurar conexão com MySQL.
-- [ ] Organizar a arquitetura e estrutura de pastas.
+- [ ] Configurar MySQL.
+- [ ] Organizar arquitetura.
 - [ ] Criar módulo Auth.
 - [ ] Implementar cadastro e login.
 - [ ] Implementar JWT.
-- [ ] Implementar controle de permissões.
+- [ ] Implementar permissões.
 
-## Fase 2 — Gerenciamento de funcionários
-
-- [ ] Criar entidade Staff.
-- [ ] Implementar cadastro de funcionários.
-- [ ] Implementar atualização de funcionários.
+## Fase 2 — Funcionários
+- [ ] Criar Staff.
+- [ ] Implementar cadastro.
+- [ ] Implementar atualização.
 - [ ] Implementar listagem.
 - [ ] Implementar ativação e desativação.
 - [ ] Integrar Staff com Auth.
 
 ## Fase 3 — Cardápio
-
-- [ ] Criar módulo de categorias.
+- [ ] Criar Category.
 - [ ] Implementar CRUD de categorias.
-- [ ] Criar módulo de produtos.
+- [ ] Criar Product.
 - [ ] Implementar CRUD de produtos.
 - [ ] Implementar disponibilidade.
-- [ ] Criar módulo de combos.
+- [ ] Criar Combo.
+- [ ] Criar ComboItem.
 - [ ] Implementar composição dos combos.
 
 ## Fase 4 — Mesas
-
-- [ ] Criar entidade Table.
+- [ ] Criar Table.
 - [ ] Implementar cadastro de mesas.
 - [ ] Implementar atualização.
 - [ ] Implementar listagem.
 - [ ] Implementar controle de disponibilidade.
 
-## Fase 5 — Pedidos e comandas
-
-- [ ] Criar entidade Order.
-- [ ] Criar entidade OrderItem.
-- [ ] Implementar criação de comandas.
+## Fase 5 — Comandas e pedidos
+- [ ] Criar Tab.
+- [ ] Implementar abertura de comandas.
+- [ ] Implementar consulta de comandas abertas.
+- [ ] Criar Order.
+- [ ] Criar OrderItem.
+- [ ] Implementar criação de pedidos.
 - [ ] Implementar adição e remoção de itens.
 - [ ] Implementar cálculo de valores.
 - [ ] Implementar atualização de status.
-- [ ] Integrar pedidos com mesas.
-- [ ] Integrar pedidos com funcionários.
-- [ ] Implementar consultas por mesa e status.
+- [ ] Integrar pedidos com mesas e funcionários.
 
 ## Fase 6 — Pagamentos
-
-- [ ] Criar entidade Payment.
+- [ ] Criar Payment.
 - [ ] Implementar registro de pagamentos.
 - [ ] Implementar pagamentos parciais.
-- [ ] Implementar cálculo de descontos.
+- [ ] Implementar descontos.
+- [ ] Criar TabClosure.
 - [ ] Implementar fechamento de comandas.
 - [ ] Integrar fechamento com liberação de mesas.
 
 ## Fase 7 — Estoque
-
-- [ ] Criar entidade Ingredient.
+- [ ] Criar Ingredient.
 - [ ] Implementar cadastro de ingredientes.
-- [ ] Implementar movimentações de estoque.
-- [ ] Implementar associação entre produtos e ingredientes.
-- [ ] Implementar baixa automática de estoque.
+- [ ] Implementar movimentações.
+- [ ] Criar ProductIngredient.
+- [ ] Implementar baixa automática.
 - [ ] Implementar alertas de estoque mínimo.
 
 ## Fase 8 — Despesas e financeiro
-
 - [ ] Criar categorias de despesas.
 - [ ] Implementar registro de despesas.
 - [ ] Implementar consultas por período.
@@ -846,7 +915,6 @@ O desenvolvimento será realizado por etapas, priorizando inicialmente a constru
 - [ ] Implementar relatórios.
 
 ## Fase 9 — Dashboard
-
 - [ ] Criar endpoints de indicadores.
 - [ ] Implementar faturamento diário.
 - [ ] Implementar faturamento mensal.
@@ -857,8 +925,7 @@ O desenvolvimento será realizado por etapas, priorizando inicialmente a constru
 - [ ] Implementar pedidos em andamento.
 
 ## Fase 10 — Histórico e auditoria
-
-- [ ] Criar módulo Audit.
+- [ ] Criar Audit.
 - [ ] Registrar operações importantes.
 - [ ] Registrar cancelamentos.
 - [ ] Registrar alterações financeiras.
@@ -876,7 +943,6 @@ O frontend será dividido em duas interfaces principais.
 
 Focada na agilidade do atendimento.
 
-Funcionalidades:
 - Login.
 - Visualização das mesas.
 - Seleção de mesa.
@@ -891,13 +957,12 @@ Funcionalidades:
 
 Focada no gerenciamento e acompanhamento da lanchonete.
 
-Funcionalidades:
 - Dashboard.
 - Gerenciamento de funcionários.
 - Gerenciamento de mesas.
 - Gerenciamento do cardápio.
 - Gerenciamento de combos.
-- Controle de pedidos.
+- Gerenciamento de pedidos.
 - Controle de estoque.
 - Gerenciamento de despesas.
 - Pagamentos e fechamento de comandas.
@@ -906,8 +971,6 @@ Funcionalidades:
 ---
 
 # 12. Melhorias e funcionalidades futuras
-
-Após a implementação da primeira versão, poderão ser adicionadas funcionalidades complementares:
 
 - Atualização de pedidos em tempo real utilizando WebSockets.
 - Impressão automática de comandas na cozinha.
@@ -918,7 +981,7 @@ Após a implementação da primeira versão, poderão ser adicionadas funcionali
 - Controle de contas a pagar.
 - Cadastro de clientes.
 - Programa de fidelidade.
-- Aplicação de cupons de desconto.
+- Cupons de desconto.
 - Metas de faturamento.
 - Comparação de desempenho entre funcionários.
 - Controle de desperdícios.
