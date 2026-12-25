@@ -13,4 +13,4 @@ class UserEntity:
     password: str = field(default='')
     role: str = field(default=UserRole)
     is_actived: bool = field(default=True)
-    date_created: bool = field(default_factory=datetime)
+    date_created: datetime = field(default_factory=datetime.now)

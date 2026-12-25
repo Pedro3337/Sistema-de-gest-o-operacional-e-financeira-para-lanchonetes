@@ -4,6 +4,8 @@ from datetime import datetime,timedelta, timezone
 
 from django.conf import settings
 
+from modules.users.domain.entities import UserEntity
+
 class JWTService:
 
     MY_SECRET_KEY = settings.SECRET_KEY

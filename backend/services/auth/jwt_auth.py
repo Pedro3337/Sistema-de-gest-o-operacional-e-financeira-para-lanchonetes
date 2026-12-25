@@ -1,6 +1,7 @@
 from ninja.security import HttpBearer
 
 from auth.jwt_service import JWTService
+from modules.users.infracstruture.repository import UserRepository
 # from users.infrasctuture.repository import UserRepository
 
 class JWTAuth(HttpBearer):
