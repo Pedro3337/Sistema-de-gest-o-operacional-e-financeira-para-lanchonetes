@@ -3,5 +3,5 @@ from django.db import models
 
 class UserRole(models.TextChoices):
     admin = 'ADMIN', 'admin'
-    attandent = 'ATTANDENT', 'attandent'
+    attandent = 'ATTENDANT', 'attendant'
     waiter = 'WAITER', 'waiter'
